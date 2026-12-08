@@ -1,6 +1,6 @@
 # Hungry 4 Food
 
-A food-ordering platform in the style of Zomato or Swiggy, built as Spring Boot microservices with a React front end.
+A food-ordering platform built as Spring Boot microservices with a React front end.
 
 ![Hungry 4 Food on laptop, tablet and phone](docs/images/ui-preview.jpg)
 <sub>UI preview from the original design. The current screens keep the same layout and responsive behaviour.</sub>

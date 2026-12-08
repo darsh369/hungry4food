@@ -1,0 +1,24 @@
+# Build output
+target/
+build/
+node_modules/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Secrets
+.env
+*.pem
+
+# Logs / runtime
+*.log
+uploads/
+cypress/videos/
+cypress/screenshots/
+coverage/

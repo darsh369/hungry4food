@@ -148,5 +148,3 @@ All routes go through the gateway at `/api/v1`. 🔓 = no token needed.
 | Front-end tests | `npm run test:ci`, plus `npm run cy:run` against a running stack |
 | CI | `.github/workflows/ci.yml` (GitHub Actions) or `Jenkinsfile` |
 | Kubernetes | `k8s/`: Deployments, Services, HPAs, Ingress, NetworkPolicy. Create the `hff-secrets` secret first (see `k8s/secrets.example.yaml`), then `kubectl apply -k k8s/`. |
-
-See `CHANGES.md` for what was fixed compared with the original version.

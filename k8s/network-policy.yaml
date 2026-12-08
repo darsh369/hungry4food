@@ -1,0 +1,14 @@
+# Backend pods accept traffic only from other pods in the namespace (gateway, sibling services),
+# never directly from the ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend-internal-only
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: app, operator: In, values: [hff-auth-service, hff-merchant-service, hff-order-service, hff-search-service, hff-eureka-server] }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

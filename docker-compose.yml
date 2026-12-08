@@ -1,0 +1,115 @@
+# Run the whole app:   cp .env.example .env  &&  docker compose up --build
+# Then open http://localhost:3000
+#
+# Only the client (3000), the gateway (8081) and Eureka's dashboard (8761) are published.
+# Backend services are reachable only through the gateway, which is what makes the
+# gateway's X-User-* headers trustworthy.
+
+x-service-env: &service-env
+  EUREKA_URL: http://eureka:8761/eureka
+  JWT_SECRET: ${JWT_SECRET}
+  SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+  DEMO_PASSWORD: ${DEMO_PASSWORD:-Demo@12345}
+
+x-healthcheck: &healthcheck
+  interval: 10s
+  timeout: 5s
+  retries: 18
+  start_period: 30s
+
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      <<: *healthcheck
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: hff_orders
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      <<: *healthcheck
+
+  eureka:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-eureka-server } }
+    ports: ["8761:8761"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8761/actuator/health"]
+      <<: *healthcheck
+
+  auth-service:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-auth-service } }
+    environment:
+      <<: *service-env
+      MONGODB_URI: mongodb://mongo:27017/hff_auth
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@hff.local}
+    depends_on:
+      mongo: { condition: service_healthy }
+      eureka: { condition: service_healthy }
+
+  merchant-service:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-merchant-service } }
+    environment:
+      <<: *service-env
+      MONGODB_URI: mongodb://mongo:27017/hff_merchant
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      STORAGE_LOCAL_DIR: /data/images
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-ap-south-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+    volumes: [images:/data/images]
+    depends_on:
+      mongo: { condition: service_healthy }
+      eureka: { condition: service_healthy }
+
+  order-service:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-order-service } }
+    environment:
+      <<: *service-env
+      DB_URL: jdbc:mysql://mysql:3306/hff_orders?useSSL=false&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      mysql: { condition: service_healthy }
+      eureka: { condition: service_healthy }
+
+  search-service:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-search-service } }
+    environment:
+      <<: *service-env
+    depends_on:
+      eureka: { condition: service_healthy }
+
+  api-gateway:
+    build: { context: ., dockerfile: Dockerfile.service, args: { SERVICE: hff-api-gateway } }
+    ports: ["8081:8081"]
+    environment:
+      <<: *service-env
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+    depends_on:
+      eureka: { condition: service_healthy }
+
+  client:
+    build: { context: ./hff-client }
+    ports: ["3000:80"]
+    depends_on: [api-gateway]
+
+volumes:
+  mongo-data:
+  mysql-data:
+  images:

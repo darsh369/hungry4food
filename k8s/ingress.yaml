@@ -1,0 +1,25 @@
+# Only the client and the gateway are exposed. Backend services stay internal, which is what
+# makes the gateway's X-User-* identity headers trustworthy.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hff
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 6m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [hff.example.com]
+      secretName: hff-tls
+  rules:
+    - host: hff.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: hff-api-gateway, port: { number: 8081 } }
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: hff-client, port: { number: 80 } }

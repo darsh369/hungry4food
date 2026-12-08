@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hff-client
+  labels: { app: hff-client }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: hff-client }
+  template:
+    metadata:
+      labels: { app: hff-client }
+    spec:
+      containers:
+        - name: hff-client
+          image: ghcr.io/your-org/hff-client:latest
+          ports:
+            - containerPort: 80
+          env:
+            - name: API_UPSTREAM
+              value: "http://hff-api-gateway:8081"
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 250m, memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 80 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hff-client
+spec:
+  selector: { app: hff-client }
+  ports:
+    - port: 80
+      targetPort: 80

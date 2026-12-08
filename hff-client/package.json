@@ -1,0 +1,81 @@
+{
+  "name": "hff-client",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@cfaester/enzyme-adapter-react-18": "^0.7.1",
+    "@redux-devtools/extension": "^3.3.0",
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^13.5.0",
+    "antd": "^5.13.2",
+    "antd-input-otp": "^2.0.5",
+    "axios": "^1.6.7",
+    "base-64": "^1.0.0",
+    "buffer": "^6.0.3",
+    "enzyme": "^3.11.0",
+    "enzyme-to-json": "^3.6.2",
+    "js-cookie": "^3.0.5",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-drag-drop-files": "^2.3.10",
+    "react-redux": "^9.1.0",
+    "react-router-dom": "^6.21.3",
+    "react-scripts": "^5.0.1",
+    "redux": "^5.0.1",
+    "redux-thunk": "^3.1.0",
+    "tailwindcss": "^3.4.1",
+    "web-vitals": "^2.1.4"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "test:ci": "CI=true react-scripts test --watchAll=false",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "format": "prettier --write src cypress"
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ]
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@babel/preset-env": "^7.23.9",
+    "@babel/preset-react": "^7.23.3",
+    "@badeball/cypress-cucumber-preprocessor": "^20.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.0",
+    "@cypress/webpack-preprocessor": "^6.0.1",
+    "babel-jest": "^29.7.0",
+    "cypress": "^13.6.4",
+    "cypress-cucumber-preprocessor": "^4.3.1",
+    "esbuild": "^0.20.0",
+    "husky": "^9.0.6",
+    "jest-media-mock": "^0.0.1-beta",
+    "jsdom": "^24.0.0",
+    "lint-staged": "^15.2.0",
+    "match-media-mock": "^0.1.1",
+    "prettier": "3.2.4",
+    "tailwindcss": "^3.4.1"
+  },
+  "proxy": "http://localhost:8081",
+  "jest": {
+    "transformIgnorePatterns": [
+      "node_modules/(?!(axios)/)"
+    ]
+  }
+}

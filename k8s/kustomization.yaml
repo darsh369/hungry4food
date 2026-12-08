@@ -1,0 +1,24 @@
+# kubectl apply -k k8s/     (after creating the hff-secrets secret)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: hungry4food
+resources:
+  - namespace-and-config.yaml
+  - eureka.yaml
+  - gateway.yaml
+  - auth-service.yaml
+  - merchant-service.yaml
+  - order-service.yaml
+  - search-service.yaml
+  - client.yaml
+  - ingress.yaml
+  - network-policy.yaml
+# Point these at your registry and tags:
+images:
+  - { name: ghcr.io/your-org/hff-eureka-server, newTag: latest }
+  - { name: ghcr.io/your-org/hff-api-gateway, newTag: latest }
+  - { name: ghcr.io/your-org/hff-auth-service, newTag: latest }
+  - { name: ghcr.io/your-org/hff-merchant-service, newTag: latest }
+  - { name: ghcr.io/your-org/hff-order-service, newTag: latest }
+  - { name: ghcr.io/your-org/hff-search-service, newTag: latest }
+  - { name: ghcr.io/your-org/hff-client, newTag: latest }

@@ -1,0 +1,38 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: hff-search-service
+
+app:
+  merchant-url: ${MERCHANT_URL:http://hff-merchant-service}
+  order-url: ${ORDER_URL:http://hff-order-service}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 20
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        # A 4xx from a downstream service is the caller's mistake, not an outage.
+        ignore-exceptions:
+          - org.springframework.web.server.ResponseStatusException
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 5s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

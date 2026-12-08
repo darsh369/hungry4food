@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hff-auth-service
+  labels: { app: hff-auth-service }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: hff-auth-service }
+  template:
+    metadata:
+      labels: { app: hff-auth-service }
+    spec:
+      containers:
+        - name: hff-auth-service
+          image: ghcr.io/your-org/hff-auth-service:latest
+          ports:
+            - containerPort: 8085
+          env:
+            - name: EUREKA_URL
+              valueFrom:
+                configMapKeyRef: { name: hff-config, key: EUREKA_URL }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: JWT_SECRET }
+            - name: SEED_DEMO_DATA
+              valueFrom:
+                configMapKeyRef: { name: hff-config, key: SEED_DEMO_DATA }
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: AUTH_MONGODB_URI }
+            - name: COOKIE_SECURE
+              value: "true"
+            - name: ADMIN_EMAIL
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: ADMIN_EMAIL }
+            - name: ADMIN_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: ADMIN_PASSWORD }
+            - name: MAIL_HOST
+              valueFrom:
+                configMapKeyRef: { name: hff-config, key: MAIL_HOST }
+            - name: MAIL_USERNAME
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: MAIL_USERNAME }
+            - name: MAIL_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: MAIL_PASSWORD }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8085 }
+            initialDelaySeconds: 60
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hff-auth-service
+spec:
+  selector: { app: hff-auth-service }
+  ports:
+    - port: 8085
+      targetPort: 8085

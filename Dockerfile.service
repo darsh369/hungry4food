@@ -1,0 +1,31 @@
+# One Dockerfile for every Spring Boot service.
+# Build with:  docker build -f Dockerfile.service --build-arg SERVICE=hff-auth-service .
+ARG SERVICE
+
+# ---------- build stage ----------
+FROM maven:3.9-eclipse-temurin-17 AS build
+ARG SERVICE
+WORKDIR /workspace
+
+# Copy only the poms first so dependency downloads are cached between builds.
+COPY pom.xml .
+COPY hff-eureka-server/pom.xml hff-eureka-server/
+COPY hff-api-gateway/pom.xml hff-api-gateway/
+COPY hff-auth-service/pom.xml hff-auth-service/
+COPY hff-merchant-service/pom.xml hff-merchant-service/
+COPY hff-order-service/pom.xml hff-order-service/
+COPY hff-search-service/pom.xml hff-search-service/
+RUN mvn -B -q -pl ${SERVICE} -am dependency:go-offline || true
+
+COPY . .
+RUN mvn -B -q -pl ${SERVICE} -am package -DskipTests
+
+# ---------- runtime stage ----------
+FROM eclipse-temurin:17-jre-alpine
+ARG SERVICE
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=build /workspace/${SERVICE}/target/${SERVICE}.jar app.jar
+USER app
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

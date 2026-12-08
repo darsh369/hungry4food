@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hff-search-service
+  labels: { app: hff-search-service }
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: hff-search-service }
+  template:
+    metadata:
+      labels: { app: hff-search-service }
+    spec:
+      containers:
+        - name: hff-search-service
+          image: ghcr.io/your-org/hff-search-service:latest
+          ports:
+            - containerPort: 8088
+          env:
+            - name: EUREKA_URL
+              valueFrom:
+                configMapKeyRef: { name: hff-config, key: EUREKA_URL }
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef: { name: hff-secrets, key: JWT_SECRET }
+          resources:
+            requests: { cpu: 100m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          readinessProbe:
+            httpGet: { path: /actuator/health, port: 8088 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /actuator/health, port: 8088 }
+            initialDelaySeconds: 60
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hff-search-service
+spec:
+  selector: { app: hff-search-service }
+  ports:
+    - port: 8088
+      targetPort: 8088
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: hff-search-service
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: hff-search-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
